@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Hangman · English Word Game</title>
+  <meta name="description" content="打开即玩的离线英语猜词小游戏：猜字母、画火柴人、学单词。">
+  <link rel="stylesheet" href="./css/styles.css?v=memory1">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" aria-label="应用工具栏">
+      <button class="brand-button" id="brand-home" type="button" aria-label="返回首页">
+        <span class="brand-copy"><strong>Hangman</strong><small>CLASSIC WORD GAME</small></span>
+      </button>
+      <button class="icon-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="关闭音效">
+        <img id="sound-icon" src="./assets/icons/volume-3.svg" alt="">
+      </button>
+    </header>
+
+    <main id="app-main">
+      <section class="view view-home is-active" id="view-home" data-view="home" aria-labelledby="home-title">
+        <div class="home-hero">
+          <div class="hangman-scene home-hangman" id="home-hangman" data-stage="6" aria-hidden="true">
+            <svg class="hangman-svg" viewBox="0 0 180 220">
+              <g class="gallows" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="24" y1="208" x2="156" y2="208"/>
+                <line x1="48" y1="208" x2="48" y2="20"/>
+                <line x1="48" y1="20" x2="122" y2="20"/>
+                <line x1="48" y1="52" x2="80" y2="20"/>
+                <line x1="122" y1="20" x2="122" y2="46"/>
+              </g>
+              <g class="hangman-figure" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                <circle class="part" cx="122" cy="64" r="16"/>
+                <line class="part" x1="122" y1="80" x2="122" y2="136"/>
+                <line class="part" x1="122" y1="96" x2="98" y2="120"/>
+                <line class="part" x1="122" y1="96" x2="146" y2="120"/>
+                <line class="part" x1="122" y1="136" x2="102" y2="174"/>
+                <line class="part" x1="122" y1="136" x2="142" y2="174"/>
+              </g>
+            </svg>
+          </div>
+
+          <p class="eyebrow">CLASSIC WORD GAME</p>
+          <h1 id="home-title">Hangman</h1>
+          <p class="hero-subtitle">猜错一次，就多画一笔。六笔画完，游戏失败。</p>
+
+          <div class="home-actions">
+            <button class="btn btn-primary btn-large" id="start-system" type="button">开始游戏</button>
+          </div>
+
+          <div class="play-loop" aria-label="游戏流程">
+            <span>猜字母</span><i></i><span>画小人</span><i></i><span>学单词</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-lists" data-view="lists" aria-labelledby="lists-title" hidden>
+        <div class="page-heading">
+          <button class="back-button" type="button" data-go-home>
+            <img src="./assets/icons/arrow-left.svg" alt=""> 返回
+          </button>
+          <h2 id="lists-title">选择词库</h2>
+          <p>每局随机挑战 5 个单词。也可以先选自定义词库，贴上本节课要复习的单词。</p>
+        </div>
+        <div class="word-list-grid" id="word-list-grid" role="listbox" aria-label="词库"></div>
+        <div class="sticky-action">
+          <p id="selected-list-label">请选择一个词库</p>
+          <button class="btn btn-primary" id="begin-selected" type="button" disabled>开始这一局</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-custom" data-view="custom" aria-labelledby="custom-title" hidden>
+        <div class="page-heading">
+          <button class="back-button" type="button" id="custom-back">
+            <img src="./assets/icons/arrow-left.svg" alt=""> 返回
+          </button>
+          <h2 id="custom-title">自定义词库</h2>
+          <p>一行一个英文单词，后面可以加中文意思，例如 apple 苹果。玩游戏时要点「中文释义」才会看到中文。</p>
+        </div>
+        <div class="custom-layout">
+          <div class="panel custom-editor">
+            <label for="custom-words">输入本节课要复习的单词</label>
+            <textarea id="custom-words" rows="10" spellcheck="false" placeholder="apple 苹果&#10;banana 香蕉&#10;orange 橙子"></textarea>
+            <div class="input-meta">
+              <span id="custom-count">0 个有效单词</span>
+              <span>英文单词可带中文释义</span>
+            </div>
+            <div class="memory-row">
+              <p class="memory-status" id="memory-status" aria-live="polite">输入后会自动保存，下次打开可继续</p>
+              <div class="memory-actions">
+                <button class="inline-action" id="restore-custom" type="button" hidden>恢复上次</button>
+                <button class="inline-action" id="forget-custom" type="button" hidden>删除记录</button>
+              </div>
+            </div>
+            <p class="form-message" id="custom-message" role="alert" aria-live="polite"></p>
+          </div>
+          <aside class="panel custom-tip">
+            <h3>课堂小提示</h3>
+            <p>粘贴单词后就能直接投屏开玩，数量不限。自定义词只猜英文，不会套系统分类或例句。</p>
+            <p class="muted">中文意思要自己点「中文释义」才出现。没写中文时，网页端会在你点提示后再查询。</p>
+          </aside>
+        </div>
+        <button class="btn btn-primary btn-large centered-action" id="begin-custom" type="button" disabled>开始游戏</button>
+      </section>
+
+      <section class="view view-game" id="view-game" data-view="game" aria-labelledby="game-word-heading" hidden>
+        <div class="game-toolbar">
+          <button class="back-button" id="leave-game" type="button">
+            <img src="./assets/icons/arrow-left.svg" alt=""> 退出本局
+          </button>
+          <div class="progress-chip" id="game-progress" aria-label="游戏进度">1 / 5</div>
+          <div class="lives-label">还可以错 <strong id="lives-count">6</strong> 次</div>
+        </div>
+
+        <div class="game-layout">
+          <div class="game-main">
+            <div class="hangman-scene life-hangman" id="life-hangman" data-stage="0" aria-label="还可以错 6 次">
+              <svg class="hangman-svg" viewBox="0 0 180 220">
+                <g class="gallows" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="24" y1="208" x2="156" y2="208"/>
+                  <line x1="48" y1="208" x2="48" y2="20"/>
+                  <line x1="48" y1="20" x2="122" y2="20"/>
+                  <line x1="48" y1="52" x2="80" y2="20"/>
+                  <line x1="122" y1="20" x2="122" y2="46"/>
+                </g>
+                <g class="hangman-figure" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle class="part" cx="122" cy="64" r="16"/>
+                  <line class="part" x1="122" y1="80" x2="122" y2="136"/>
+                  <line class="part" x1="122" y1="96" x2="98" y2="120"/>
+                  <line class="part" x1="122" y1="96" x2="146" y2="120"/>
+                  <line class="part" x1="122" y1="136" x2="102" y2="174"/>
+                  <line class="part" x1="122" y1="136" x2="142" y2="174"/>
+                </g>
+              </svg>
+            </div>
+            <div class="category-badge" id="game-category">ANIMALS</div>
+            <h2 class="sr-only" id="game-word-heading">猜出这个单词</h2>
+            <div class="word-slots" id="word-slots" aria-label="待猜单词"></div>
+            <p class="game-feedback" id="game-feedback" aria-live="polite">猜字母，或输入完整单词核对</p>
+            <p class="wrong-letters" id="wrong-letters">猜错的字母：暂无</p>
+            <p class="wrong-letters" id="wrong-words" hidden>猜错的单词：暂无</p>
+          </div>
+
+          <div class="game-controls">
+            <form class="word-guess" id="word-guess-form" autocomplete="off">
+              <label class="sr-only" for="word-guess-input">输入完整单词核对</label>
+              <input id="word-guess-input" name="word-guess" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="14" placeholder="输入完整单词">
+              <button class="btn btn-secondary" id="word-guess-submit" type="submit">核对</button>
+            </form>
+            <div class="keyboard" id="keyboard" aria-label="英文字母键盘"></div>
+            <div class="hint-row">
+              <button class="btn btn-hint" id="hint-first" type="button">
+                <img src="./assets/icons/lightbulb.svg" alt=""> 首字母
+              </button>
+              <button class="btn btn-hint" id="hint-meaning" type="button">
+                <img src="./assets/icons/lightbulb.svg" alt=""> 中文释义
+              </button>
+            </div>
+            <div class="meaning-hint" id="meaning-hint" hidden>
+              <span>提示</span><strong id="meaning-hint-text"></strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-result" data-view="result" aria-labelledby="result-title" hidden>
+        <div class="result-wrap">
+          <div class="result-badge" aria-hidden="true">✓</div>
+          <p class="eyebrow">ROUND COMPLETE</p>
+          <h2 id="result-title">这一局完成啦！</h2>
+          <p class="result-copy" id="result-copy">继续保持这股猜词手感。</p>
+
+          <div class="result-stats">
+            <div><strong id="result-solved">0 / 5</strong><span>猜对单词</span></div>
+            <div><strong id="result-accuracy">0%</strong><span>正确率</span></div>
+            <div><strong id="result-streak">0</strong><span>最长连对</span></div>
+          </div>
+
+          <div class="panel result-words">
+            <h3>本局单词</h3>
+            <ul id="result-word-list"></ul>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn btn-primary" id="play-again" type="button">再玩一次</button>
+            <button class="btn btn-secondary" id="review-wrong" type="button">复习错词</button>
+            <button class="text-button" type="button" data-go-home>
+              <img src="./assets/icons/home.svg" alt=""> 返回首页
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="word-modal" hidden>
+    <section class="word-modal panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <p class="modal-kicker" id="modal-kicker">YOU GOT IT!</p>
+      <h2 id="modal-title">HORSE</h2>
+      <p class="pronunciation" id="modal-pronunciation">/hɔːrs/</p>
+      <div class="meaning-line" id="modal-meaning-line">
+        <strong id="modal-meaning">马</strong>
+        <button class="speak-button" id="speak-word" type="button" aria-label="播放单词发音">
+          <img src="./assets/icons/volume-3.svg" alt=""> 发音
+        </button>
+      </div>
+      <div class="study-meta" id="modal-study-meta">
+        <span class="study-category" id="modal-category">ANIMALS</span>
+        <div class="example-block" id="modal-example-block">
+          <span>例句 EXAMPLE</span>
+          <p id="modal-example">She rides a horse every weekend.</p>
+        </div>
+      </div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="saved-list-modal" hidden>
+    <section class="saved-list-modal panel" role="dialog" aria-modal="true" aria-labelledby="saved-list-title" aria-describedby="saved-list-summary">
+      <p class="modal-kicker">WELCOME BACK</p>
+      <h2 id="saved-list-title">继续上次的词库吗？</h2>
+      <p class="saved-list-summary" id="saved-list-summary"></p>
+      <div class="saved-list-preview">
+        <span>上次保存的单词</span>
+        <strong id="saved-list-sample"></strong>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="resume-saved-list" type="button">继续使用</button>
+        <button class="btn btn-secondary" id="dismiss-saved-list" type="button">这次不用</button>
+      </div>
+      <button class="text-button saved-list-delete" id="delete-saved-list" type="button">删除这份记录</button>
+    </section>
+  </div>
+
+  <script src="./data/wordlists.js?v=submit10"></script>
+  <script src="./js/game-engine.js?v=submit10"></script>
+  <script src="./js/word-memory.js?v=memory1"></script>
+  <script src="./js/app.js?v=memory1"></script>
+</body>
+</html>
